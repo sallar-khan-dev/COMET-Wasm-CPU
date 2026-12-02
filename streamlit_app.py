@@ -18,6 +18,19 @@ st.markdown('''<style>
 .stage span{font-size:.8rem;font-weight:700;color:#2463c4}.stage h4{margin:.45rem 0;font-size:1rem}.stage p{font-size:.92rem;line-height:1.5;margin:.4rem 0}
 [data-testid="stSidebar"]{background:#eaf1fd;border-right:1px solid #c9d9f0}
 [data-testid="stSidebar"] [role="radiogroup"]{gap:.15rem}
+
+/* Global background, not only the hero and sidebar. */
+.stApp, [data-testid="stAppViewContainer"] {background:linear-gradient(135deg,#d9e3ff 0%,#e0dbfa 48%,#cbdcfb 100%) !important;color:#17254a;}
+[data-testid="stMain"], [data-testid="stMainBlockContainer"] {background:transparent !important;}
+[data-testid="stHeader"] {background:#dce1fa !important;border-bottom:1px solid #b6bce9;}
+[data-testid="stSidebar"], [data-testid="stSidebarContent"] {background:linear-gradient(180deg,#c7d4fa,#d5c9f3) !important;}
+[data-testid="stMetric"] {background:#e2e8fc !important;border-color:#aab8e7 !important;box-shadow:0 4px 14px rgba(49,46,129,.10);}
+.hero {background:linear-gradient(115deg,#27285f,#4438a1 55%,#245fc2) !important;box-shadow:0 8px 24px rgba(49,46,129,.20);}
+.stage {background:#e3e1fa;border-color:#b3b9e8;border-top-color:#5046b0;}
+.eyebrow,.stage span {color:#42349c;}
+.stButton > button,.stDownloadButton > button {border-radius:10px;}
+.stButton > button[kind="primary"] {background:linear-gradient(90deg,#5141b8,#2559bd) !important;color:white !important;border:0;}
+
 </style>''',unsafe_allow_html=True)
 
 NAV={
