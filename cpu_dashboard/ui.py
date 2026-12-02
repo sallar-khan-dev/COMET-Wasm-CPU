@@ -11,8 +11,12 @@ from cpu_dashboard import research_data as rd
 
 REPO='https://github.com/sallar-khan-dev/COMET-Wasm-CPU'
 ARCHIVE='https://github.com/sallar-khan-dev/COMET-Wasm/tree/e204ccc'
-COL={'wasmtime':'#0E9285','docker':'#367BCB','native':'#76849A','rejected':'#D89242','COMET':'#7653B5','Oracle':'#B19B52','Wasmtime-only':'#0E9285','Docker-only':'#367BCB','Best-static':'#8794A5','Full COMET':'#7653B5','jit':'#0E9285','aot':'#367BCB','Accepted':'#0E9285','Not accepted':'#D89242'}
-PALETTE=['#0E9285','#367BCB','#7653B5','#D89242','#8794A5','#B19B52']
+COL={'wasmtime':'#225BC0','docker':'#55A6D9','native':'#76849A','rejected':'#D89242','COMET':'#4346A5','Oracle':'#B19B52','Wasmtime-only':'#225BC0','Docker-only':'#55A6D9','Best-static':'#8799B7','Full COMET':'#4346A5','jit':'#225BC0','aot':'#55A6D9','Accepted':'#225BC0','Not accepted':'#D89242'}
+PALETTE=['#225BC0','#55A6D9','#4346A5','#D89242','#8799B7','#B19B52']
+
+CATEGORY_LABELS={'WP1':'Inference performance & correctness','WP2':'Memory footprint & tenant density','WP3':'Startup, admission & execution latency','WP4':'Compute scaling & resource boundaries','WP5':'Predictive profiling & policy validation','WP6':'Admission accuracy & system evaluation','Integrated':'Integrated performance, memory & timing','Index':'Evidence index'}
+def category_label(value):
+    return CATEGORY_LABELS.get(value,value)
 
 def section(kicker,title,caption):
     st.markdown(f'<div class="eyebrow">{kicker}</div>',unsafe_allow_html=True)
@@ -97,7 +101,7 @@ def inventory():
     return json.loads((rd.ROOT/'cpu_dashboard/evidence_index.json').read_text(encoding='utf-8'))
 
 def coverage():
-    d=pd.DataFrame(inventory());return d.groupby('work_package',as_index=False).agg(files=('path','count'),csv_tables=('format',lambda x:int((x=='CSV').sum())),json_files=('format',lambda x:int((x=='JSON').sum())),figures=('format',lambda x:int(x.isin(['PDF','PNG','SVG']).sum())),bytes=('bytes','sum'))
+    d=pd.DataFrame(inventory());d['Research category']=d.work_package.map(category_label);return d.groupby('Research category',as_index=False).agg(files=('path','count'),csv_tables=('format',lambda x:int((x=='CSV').sum())),json_files=('format',lambda x:int((x=='JSON').sum())),figures=('format',lambda x:int(x.isin(['PDF','PNG','SVG']).sum())),bytes=('bytes','sum'))
 
 def generic_table(data,key):
     df=safe_df(data)
@@ -164,7 +168,7 @@ def evidence_browser(scope=None,key='library'):
         scopes=scope if isinstance(scope,list) else [scope]
         entries=entries[entries.work_package.isin(scopes)]
     else:
-        groups=st.multiselect('Work packages',sorted(entries.work_package.unique()),key=key+'_wp')
+        groups=st.multiselect('Research categories',sorted(entries.work_package.unique()),format_func=category_label,key=key+'_wp')
         if groups:entries=entries[entries.work_package.isin(groups)]
     a,b=st.columns([2,1])
     query=a.text_input('Search file name, campaign or directory',key=key+'_search').strip()
@@ -178,7 +182,7 @@ def evidence_browser(scope=None,key='library'):
     p=st.selectbox('Select a file',entries.path.tolist(),format_func=lambda x:x.removeprefix('results/'),key=key+'_select')
     entry=entries[entries.path==p].iloc[0]
     path=rd.ROOT/p
-    st.caption(f'{entry.work_package} · {entry.format} · {entry.bytes/1024:,.1f} KiB · {entry.evidence_scope}')
+    st.caption(f'{category_label(entry.work_package)} · {entry.format} · {entry.bytes/1024:,.1f} KiB · {entry.evidence_scope}')
     st.markdown('[View in tagged CPU repository]('+REPO+'/blob/v2.0-cpu/'+quote(p,safe='/')+')')
     if not path.is_file():st.error('The indexed evidence file is missing from this deployment.');return
     payload=path.read_bytes()

@@ -37,8 +37,8 @@ def overview():
 
 
 def wp1():
-    u.section('WP1 / EXPERIMENTAL FOUNDATION','Serving parity and matched resources','Model equivalence, corrected open-loop inference, native attribution and reconciliation.')
-    view=st.radio('WP1 evidence',['Model equivalence','Serving and parity','Formal campaign history','Native and resource attribution','Integrated evidence'],horizontal=True,key='wp1view')
+    u.section('INFERENCE PERFORMANCE & CORRECTNESS','Serving parity and matched resources','Model equivalence, corrected open-loop inference, native attribution and reconciliation.')
+    view=st.radio('Analysis view',['Model equivalence','Serving and parity','Formal campaign history','Native and resource attribution','Integrated evidence'],horizontal=True,key='wp1view')
     if view=='Model equivalence':
         d=rd.parity_table(); u.kpis([('Model families',d.model.nunique()),('Backend/model pairs',len(d)),('Reference records per backend',f"{d[d.backend=='wasmtime'].records.sum():,}"),('Mismatches',int(d.mismatches.sum()))])
         q=d.assign(workload=d.model.map(rd.pretty));u.chart(u.bar(q,'workload','agreement_pct','backend',barmode='group',hover_data=['matched','records','mismatches']),'Agreement with golden references','wp1_agreement','Agreement (%)')
@@ -64,12 +64,12 @@ def wp1():
         st.subheader('Native statistical report');st.json(rd.load_json('native_precision'),expanded=False)
         st.subheader('Resource parity and fairness');d=rd.csv('fairness');d,m=u.model_filter(d,'wp1_fair');met=st.selectbox('Metric',['mean_p95_ms','mean_p99_ms','mean_gateway_cpu_pct','mean_client_cpu_pct','gateway_max_threads_max','docker_max_threads_max','lost_requests'],key='wp1fair_metric');u.chart(u.line(d,'rps',met),'Recorded resource and serving conditions · '+met,'wp1_fairness');u.table(d,'resource parity');u.source('fairness');st.caption('Native processes are used for attribution, not production admission. Thread counts, CPU affinity and losses are evidence fields rather than assumed parity.')
     else:
-        g=rd.load_json('gate');st.info('Final integrated evidence is a candidate for academic review, not formal sign-off. Earlier checkpoints are retained for context.');u.kpis([('Recorded integrated WP1 repetitions',g['WP1']['90_repetitions']),('Integrated conditions',g['WP1']['conditions']),('Recorded losses',g['WP1']['losses'])]);u.table(rd.csv('checks'),'integrated evidence checks');u.source('checks');st.json(g,expanded=False)
+        g=rd.load_json('gate');st.info('Final integrated evidence is a candidate for academic review, not formal sign-off. Earlier checkpoints are retained for context.');u.kpis([('Recorded integrated serving repetitions',g['WP1']['90_repetitions']),('Integrated conditions',g['WP1']['conditions']),('Recorded losses',g['WP1']['losses'])]);u.table(rd.csv('checks'),'integrated evidence checks');u.source('checks');st.json(g,expanded=False)
 
 
 def wp2():
-    u.section('WP2 / MEMORY','Memory density and process attribution','Controlled tenant scaling, PSS/RSS/private memory, JIT/AOT sensitivity and the limits of helper attribution.')
-    view=st.radio('WP2 evidence',['Seven-model density','Memory attribution','JIT / AOT sensitivity'],horizontal=True,key='wp2view')
+    u.section('MEMORY FOOTPRINT & TENANT DENSITY','Memory density and process attribution','Controlled tenant scaling, PSS/RSS/private memory, JIT/AOT sensitivity and the limits of helper attribution.')
+    view=st.radio('Analysis view',['Seven-model density','Memory attribution','JIT / AOT sensitivity'],horizontal=True,key='wp2view')
     if view=='Seven-model density':
         d=rd.csv('density98');u.kpis([('Models',d.model.nunique()),('Conditions',len(d)),('Measured repetitions',f'{int(d.repetitions.sum()):,}'),('Precision accepted',f"{rd.truth(d.precision_met).sum()}/{len(d)}")]);q,m=u.model_filter(d,'wp2density');q=u.rel_ci(q,'mean_pss_mib','student_t_pct');u.chart(u.line(q,'tenants','mean_pss_mib',error_y='ci_halfwidth',hover_data=['repetitions','precision_met','bootstrap_pct']),'Controlled density · mean application PSS','wp2_density','MiB');u.table(q,'controlled PSS conditions');u.source('density98')
         comp=rd.csv('density_comparison');comp=comp[comp.model==m];u.chart(u.line(comp,'tenants','wasm_to_docker_application_pss_ratio',None),'Wasmtime / Docker application PSS ratio','wp2ratio','Ratio');u.table(comp,'application memory comparison')
@@ -86,8 +86,8 @@ def wp2():
 
 
 def wp3():
-    u.section('WP3 / EXECUTION COST','Startup, admission and service timing','Deployment readiness and warm admission are separate concepts; compute attribution is distinct from end-to-end P95.')
-    view=st.radio('WP3 evidence',['Cold readiness','Warm admission','Batched computation','Request path and overhead'],horizontal=True,key='wp3view')
+    u.section('STARTUP & EXECUTION LATENCY','Startup, admission and service timing','Deployment readiness and warm admission are separate concepts; compute attribution is distinct from end-to-end P95.')
+    view=st.radio('Analysis view',['Cold readiness','Warm admission','Batched computation','Request path and overhead'],horizontal=True,key='wp3view')
     if view=='Cold readiness':
         d=rd.cold_table();st.subheader('Corrected symmetric common-ingress cold deployment');u.chart(u.bar(d,'metric','mean_ms','backend',barmode='group',hover_data=['n','student_t_pct','bootstrap_pct','accepted']),'Health readiness and first valid response','wp3cold','Milliseconds');u.table(d,'corrected common ingress cold precision');u.source('cold_corrected');st.caption(rd.load_json('cold_corrected')['correction'])
         st.subheader('Seven-model direct endpoint readiness');d,m=u.model_filter(rd.cold_table(True),'wp3direct');d,metric=u.select_filter(d,'metric','Readiness measure','wp3ready_metric');d=u.rel_ci(d,'mean_ms','student_t_pct');u.chart(u.line(d,'tenants','mean_ms',error_y='ci_halfwidth',hover_data=['n','accepted','bootstrap_pct']),'Direct endpoint startup · '+metric,'wp3direct','Milliseconds');u.table(d,'direct endpoint cold readiness');st.caption('Direct endpoint diagnostic, not equivalent to common-ingress cold deployment. Do not combine these results into one startup claim.');u.source('cold_direct')
@@ -95,7 +95,7 @@ def wp3():
     elif view=='Warm admission':
         d=rd.warm_table();d=u.rel_ci(d,'mean_ms','student_t_95_relative_half_width_pct');f=u.bar(d,'measurement','mean_ms','measurement',error_y='ci_halfwidth',hover_data=['n','precision_2_5_pct_accepted']);f.update_yaxes(type='log');u.chart(f,'Warm admission evidence (log scale)','wp3warm','Milliseconds');u.table(d,'warm admission precision');st.warning('Batched Wasmtime Store+Instance and precreated Docker start have different semantics. The batched Wasmtime relative CI is above 2.5%; preserved Docker evidence is not a rerun. These are not symmetric cold-service timings.');u.source('warm_batched')
     elif view=='Batched computation':
-        d=rd.kernel_table();q,m=u.model_filter(d,'wp3kernel');q=u.rel_ci(q,'mean_ns','student_t_relative_half_width_pct');u.chart(u.bar(q,'measurement','mean_ns','measurement',error_y='ci_halfwidth',hover_data=['n','precision_2_5_pct_accepted']),'Batched native and Wasm primitive timings','wp3kernel','Nanoseconds per inference');u.table(d,'LR RF primitive statistics');st.caption('Guest-call estimate by subtraction includes host-to-guest call overhead; it is not pure Wasm computation. Evidence covers LR and RF here. The nine scaled configurations are in WP4.')
+        d=rd.kernel_table();q,m=u.model_filter(d,'wp3kernel');q=u.rel_ci(q,'mean_ns','student_t_relative_half_width_pct');u.chart(u.bar(q,'measurement','mean_ns','measurement',error_y='ci_halfwidth',hover_data=['n','precision_2_5_pct_accepted']),'Batched native and Wasm primitive timings','wp3kernel','Nanoseconds per inference');u.table(d,'LR RF primitive statistics');st.caption('Guest-call estimate by subtraction includes host-to-guest call overhead; it is not pure Wasm computation. Evidence covers LR and RF here. The nine scaled configurations are in Compute scaling & resource boundaries.')
         st.subheader('Independent outer repetitions');rec=rd.load_json('kernel_'+m);keys=[k for k,v in rec.items() if isinstance(v,list) and 'ns_per_inference' in k];k=st.selectbox('Primitive',keys,key='wp3kernel_primitive');rr=pd.DataFrame({'repetition':range(1,len(rec[k])+1),'ns_per_inference':rec[k]});u.chart(u.line(rr,'repetition','ns_per_inference',None),'Recorded primitive repetitions','wp3kernel_rep','Nanoseconds');u.table(rr,'primitive repetitions');u.source('kernel_'+m)
         with st.expander('Host-copy timing and precision'):st.json(rd.load_json('host_copy'),expanded=False);u.source('host_copy')
     else:
@@ -105,9 +105,9 @@ def wp3():
 
 
 def wp4():
-    u.section('WP4 / SCALED COMPUTE','Compute and memory boundary','Nine workload variants across random forest, SVM and MLP. Native timing provides compute attribution.')
+    u.section('COMPUTE SCALING & RESOURCE BOUNDARIES','Compute and memory boundary','Nine workload variants across random forest, SVM and MLP. Native timing provides compute attribution.')
     s=rd.load_json('boundary_summary');u.kpis([('Scaled variants',s['scaled_models']),('Matched latency comparisons',s['matched_latency_comparisons']),('Wasmtime lower observed P95',s['wasmtime_lower_observed_p95']),('Docker lower observed P95',s['docker_lower_observed_p95'])]);st.warning('No empirical compute-driven P95 crossover was observed. Illustrative boundary calculations must not be presented as validated scheduler switching thresholds.')
-    view=st.radio('WP4 evidence',['Serving and latency','Scaled density','Batched compute','Request path and boundary'],horizontal=True,key='wp4view')
+    view=st.radio('Analysis view',['Serving and latency','Scaled density','Batched compute','Request path and boundary'],horizontal=True,key='wp4view')
     if view=='Serving and latency':
         d,m=u.model_filter(rd.csv('scaled_serving'),'wp4serving');met=st.selectbox('Latency percentile',['P50_ms','P95_ms','P99_ms'],index=1,key='wp4latency');d=u.rel_ci(d,met,met+'_ci_pct');u.chart(u.line(d,'offered_rps',met,error_y='ci_halfwidth',hover_data=['repetitions',met+'_precision_ok','all_precision_ok','lost_requests']),'Scaled serving · '+met,'wp4serving','Milliseconds');u.table(d,'scaled serving precision');u.source('scaled_serving')
         with st.expander('All 54 scaled serving conditions'):u.generic_table(rd.csv('scaled_serving'),'wp4allserving')
@@ -123,8 +123,8 @@ def wp4():
 
 
 def wp5():
-    u.section('WP5 / SCHEDULER DEVELOPMENT','Frozen profiles and admission logic','RF-100 development profiling, memory interpolation, validation, and functional integration. Final held-out onboarding is separate.')
-    view=st.radio('WP5 evidence',['Memory model','RF-100 development','Interpolation validation','Frozen policy and integration'],horizontal=True,key='wp5view')
+    u.section('PREDICTIVE PROFILING & POLICY VALIDATION','Frozen profiles and admission logic','RF-100 development profiling, memory interpolation, validation, and functional integration. Final held-out onboarding is separate.')
+    view=st.radio('Analysis view',['Memory model','RF-100 development','Interpolation validation','Frozen policy and integration'],horizontal=True,key='wp5view')
     if view=='Memory model':
         d,m=u.model_filter(rd.csv('memory_model'),'wp5memory');u.chart(u.scatter(d,'tenants','pss_mib','backend',symbol='interpolated',hover_data=['anchor_precision_ok']),'Density-dependent memory model','wp5memory','Application PSS (MiB)');u.table(d,'memory model anchors and interpolation');u.source('memory_model');st.caption('Interpolated rows are estimates, not additional measurements. Do not extrapolate.')
     elif view=='RF-100 development':
@@ -132,7 +132,7 @@ def wp5():
     elif view=='Interpolation validation':
         d=rd.csv('interpolation');u.kpis([('Held-out development points',len(d)),('Measured repetitions',int(d.repetitions.sum())),('Overall precision',f"{int(rd.truth(d.actual_overall_precision_pass).sum())}/{len(d)}"),('P95 underestimates',int(rd.truth(d.underestimated).sum()))]);u.prediction_plot(d,'actual_p95_ms','predicted_p95_ms','Development predicted versus measured P95','wp5interp');q=d.assign(operating_point=d.tenants.astype(str)+' tenants / '+d.offered_rps.astype(str)+' RPS');u.chart(u.bar(q,'operating_point','signed_deviation_pct','backend',barmode='group',hover_data=['actual_p95_precision_pass']),'Signed P95 deviation (recorded convention)','wp5interperr','Percent');u.table(d,'RF100 interpolation validation');u.source('interpolation');st.caption('The correction factor is calibrated using development data. Its transfer to the held-out models is not proof of calibration on those models.')
     else:
-        cov=rd.load_json('profile_coverage');d=pd.DataFrame([{'model':m,'backend':b,**v} for m,backends in cov.items() for b,v in backends.items()]);u.table(d,'development profile coverage');st.caption('Development checkpoint predates final onboarding; zero serving anchors for a model at WP5 do not imply absence from the later WP6 sparse profiles.')
+        cov=rd.load_json('profile_coverage');d=pd.DataFrame([{'model':m,'backend':b,**v} for m,backends in cov.items() for b,v in backends.items()]);u.table(d,'development profile coverage');st.caption('Development checkpoint predates final onboarding; zero serving anchors for a model during development do not imply absence from the final sparse profiles.')
         d=rd.load_json('live_integration');rows=[]
         for c in d['results']:
             ps=c['predictions'];rows.append({'backend':c['backend'],'route_cached':c['admission']['route_cached'],'matched_predictions':sum(p['expected']==p['actual'] and p['served_backend']==c['backend'] for p in ps),'requests':len(ps)})
@@ -191,19 +191,19 @@ def wp6_ablation():
 
 
 def wp6():
-    u.section('WP6 / FINAL EVALUATION','Held-out admission and ablations','Sparse onboarding, measured homogeneous conditions, retrospective policies, mixed-model trajectories and negative findings.')
-    view=st.radio('WP6 evidence',['Onboarding and profiles','Held-out and oracle','Memory recovery','Mixed-model admission','Ablations'],horizontal=True,key='wp6view')
+    u.section('ADMISSION ACCURACY & SYSTEM EVALUATION','Held-out admission and ablations','Sparse onboarding, measured homogeneous conditions, retrospective policies, mixed-model trajectories and negative findings.')
+    view=st.radio('Analysis view',['Onboarding and profiles','Held-out and oracle','Memory recovery','Mixed-model admission','Ablations'],horizontal=True,key='wp6view')
     {'Onboarding and profiles':wp6_onboarding,'Held-out and oracle':wp6_heldout,'Memory recovery':wp6_memory,'Mixed-model admission':wp6_mixed,'Ablations':wp6_ablation}[view]()
 
 
 def scheduler():
-    u.section('INTERACTIVE / POLICY LAB','Live admission laboratory','Actual frozen V2 Python decision function. This is a new policy decision, not a new live inference benchmark.')
-    profiles=rd.load_json('profiles')['profiles'];scenarios=rd.load_json('prospective')['scenarios'];mode=st.radio('Operating context',['Recorded held-out scenario','Custom characterized point'],horizontal=True,key='lab_mode');model=st.selectbox('ML workload',list(profiles),format_func=rd.pretty,key='lab_model')
+    u.section('COMET SCHEDULER V2','Live backend selection & admission','Actual frozen V2 Python decision function. This is a new policy decision, not a new live inference benchmark.')
+    profiles=rd.load_json('profiles')['profiles'];scenarios=rd.load_json('prospective')['scenarios'];mode=st.radio('Operating context',['Custom characterized point','Recorded held-out scenario'],horizontal=True,key='lab_mode');model=st.selectbox('Select ML model',list(profiles),format_func=rd.pretty,key='lab_model')
     if mode=='Recorded held-out scenario':
         ids=[i for i,s in enumerate(scenarios) if s['model']==model];default=next((j for j,i in enumerate(ids) if scenarios[i]['comet_decision']['backend']=='docker'),next((j for j,i in enumerate(ids) if scenarios[i]['comet_decision']['admitted']),0));i=st.selectbox('Scenario',ids,index=default,format_func=lambda i:f"#{i+1} · {scenarios[i]['tenants']} tenants · {scenarios[i]['offered_rps']} RPS · {scenarios[i]['budget_class']} memory / {scenarios[i]['sla_class']} SLA",key='lab_scenario');s=scenarios[i];n,r,b,l,e=[s[k] for k in ('tenants','offered_rps','memory_budget_mib','sla_p95_ms','max_error_rate')];u.kpis([('Physical tenants',n),('Aggregate offered RPS',r),('Memory budget (MiB)',f'{b:.3f}'),('P95 SLA (ms)',f'{l:.3f}')])
     else:
         a,c,d,f=st.columns(4);n=a.slider('Physical tenants',1,200,20,key='lab_tenants');r=c.slider('Aggregate offered RPS',100,2400,600,25,key='lab_rate');b=d.number_input('Application memory budget (MiB)',min_value=.01,value=25.0,step=1.0,key='lab_budget');l=f.number_input('P95 SLA (ms)',min_value=.01,value=4.0,step=.1,key='lab_sla');e=0.0
-    st.caption('Profile anchors: N=1,20,200 and offered rates 100,600,2400 RPS. No extrapolation. Error tolerance fixed to zero. Custom points have estimates but may not have corresponding measured held-out evidence.')
+    st.caption('Choose a model, tenant count, request rate, memory budget and latency SLA. The frozen policy updates its decision automatically. Profile anchors: N=1,20,200 and offered rates 100,600,2400 RPS. No extrapolation. Error tolerance fixed to zero. Custom points have estimates but may not have corresponding measured held-out evidence.')
     result=decide(profiles,model,r,n,b,l,max_error_rate=e);chosen=result['backend']
     if result['admitted']:st.success('ADMIT · '+chosen.upper()+' · lowest estimated application memory among feasible candidates')
     else:st.warning('REJECT · neither backend meets every feasibility constraint')
@@ -227,9 +227,9 @@ def scheduler():
 
 def precision():
     u.section('STATISTICAL ANALYSIS','Precision and correctness ledger','95% confidence-interval relative half-width target: 2.5%. Failed or capped conditions are explicitly retained.')
-    d=rd.precision_inventory();long=d.melt(id_vars=['campaign','unit','recorded'],value_vars=['accepted','not accepted'],var_name='status',value_name='count');long['status']=long.status.map({'accepted':'Accepted','not accepted':'Not accepted'});f=u.bar(long,'count','campaign','status',orientation='h',hover_data=['unit','recorded']);f.update_layout(height=720);f.update_yaxes(categoryorder='array',categoryarray=list(reversed(d.campaign.tolist())));# shared renderer sets default height, override directly for ledger
+    d=rd.precision_inventory();d['campaign']=d.campaign.str.replace(r'^WP[1-6] ', '', regex=True);long=d.melt(id_vars=['campaign','unit','recorded'],value_vars=['accepted','not accepted'],var_name='status',value_name='count');long['status']=long.status.map({'accepted':'Accepted','not accepted':'Not accepted'});f=u.bar(long,'count','campaign','status',orientation='h',hover_data=['unit','recorded']);f.update_layout(height=720);f.update_yaxes(categoryorder='array',categoryarray=list(reversed(d.campaign.tolist())));# shared renderer sets default height, override directly for ledger
     f.update_layout(title='Recorded precision acceptance by campaign',margin=dict(l=20,r=16,t=55,b=20),legend=dict(orientation='h',y=1.06),legend_title_text='');st.plotly_chart(f,use_container_width=True,key='precision_ledger',config={'displaylogo':False});u.table(d,'precision coverage ledger');st.caption('Rows use different experimental units and sometimes overlap. They must not be summed into a global pass rate. Precision definitions and bootstrap/Student-t criteria remain as recorded by each source.')
-    view=st.selectbox('Detailed precision evidence',['WP1 parity','WP2 original density','WP2 JIT/AOT','WP3 service timing','WP4 scaled serving','WP4 scaled density','WP4 batched compute','WP4 request path','WP5 RF100','WP5 interpolation','WP6 onboarding','WP6 held-out','WP6 mixed metrics'],key='precision_details')
+    view=st.selectbox('Detailed precision evidence',['WP1 parity','WP2 original density','WP2 JIT/AOT','WP3 service timing','WP4 scaled serving','WP4 scaled density','WP4 batched compute','WP4 request path','WP5 RF100','WP5 interpolation','WP6 onboarding','WP6 held-out','WP6 mixed metrics'],key='precision_details',format_func=lambda x:x.split(' ',1)[1])
     datasets={'WP1 parity':('rf_svm_precision','precision_pass'),'WP2 original density':('density98','precision_met'),'WP2 JIT/AOT':(rd.jit_table,'precision_2_5pct_accepted'),'WP3 service timing':('service_cost','precision_accepted'),'WP4 scaled serving':('scaled_serving','all_precision_ok'),'WP4 scaled density':('scaled_density','precision_pass'),'WP4 batched compute':('scaled_batched',None),'WP4 request path':('scaled_path','accepted'),'WP5 RF100':('rf100','overall_precision_pass'),'WP5 interpolation':('interpolation','actual_overall_precision_pass'),'WP6 onboarding':(rd.onboarding_table,'precision_ok'),'WP6 held-out':('heldout','precision_ok'),'WP6 mixed metrics':(rd.phase_precision,'precision_ok')}
     k,c=datasets[view];q=k() if callable(k) else rd.csv(k)
     if c and c in q and st.checkbox('Only nonaccepted conditions',key='precision_fail_only'):q=q[~rd.truth(q[c])]
