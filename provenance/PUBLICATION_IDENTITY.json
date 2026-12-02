@@ -1,0 +1,12 @@
+{
+  "repository": "COMET-Wasm-CPU",
+  "owner": "sallar-khan-dev",
+  "description": "CPU-based, density-aware backend selection and constraint-driven admission for multi-tenant machine learning inference using WebAssembly.",
+  "url": "https://github.com/sallar-khan-dev/COMET-Wasm-CPU",
+  "proposed_tag": "v2.0-cpu",
+  "scope": "CPU-only inference; no GPU evaluation",
+  "historical_source_repository": "https://github.com/sallar-khan-dev/COMET-Wasm",
+  "historical_source_commit": "e204cccf3d049bc99821a410baca258bc1aef2b0",
+  "scientific_evidence_modified": false,
+  "remote_created": false
+}

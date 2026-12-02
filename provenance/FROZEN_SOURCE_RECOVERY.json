@@ -1,0 +1,17 @@
+{
+  "status": "EXACT_CHECKPOINT_SHA256_MATCH",
+  "original_path": "serving/common_ingress/src/routes.rs",
+  "original_snapshot_path": "provenance/original-source/serving/common_ingress/src/routes.rs",
+  "original_snapshot_sha256": "c341093b257ab6b89943b0d99d601cba540f0c8a414fb55c07e760e064e5001b",
+  "canonical_frozen_path": "src/serving/common_ingress/src/routes.rs",
+  "reconstructed_sha256": "a2ad60124f97c431e70d8358aee689e280121fab8ff74e09cab925bdd90d7428",
+  "expected_frozen_sha256": "a2ad60124f97c431e70d8358aee689e280121fab8ff74e09cab925bdd90d7428",
+  "checkpoint_path": "results/wp5-scheduler/wp5_scheduler_v2/finalisation/SCHEDULER_CHECKPOINT.json",
+  "archived_patch_source": "provenance/recovery-source/COMET_WP4_FIX_SCALED_ROUTES_AND_RESUME_20261126.py",
+  "method": "Apply the six RF/SVM model identifiers from the archived WP4 routing repair and the three MLP-width identifiers to the same allowlist. The exact byte layout was recovered by comparison against the pre-existing frozen SHA-256; no new model IDs or policy logic were added.",
+  "replace_once": {
+    "original_text": "            \"lr\" | \"nb\" | \"dt\" | \"kmeans\" | \"rf\" | \"svm\" | \"mlp\"",
+    "recovered_text": "            \"lr\" | \"nb\" | \"dt\" | \"kmeans\" | \"rf\" | \"svm\" | \"mlp\"\n            | \"rf_trees_100\" | \"rf_trees_200\" | \"rf_trees_400\"\n            | \"svm_c_0p03\" | \"svm_c_0p1\" | \"svm_c_0p3\" | \"mlp_width_64\" | \"mlp_width_128\" | \"mlp_width_256\""
+  },
+  "source_recovery_scope": "Source reconstruction only. The original compiled ingress executable was not available and no native build or live rerun was performed during curation."
+}

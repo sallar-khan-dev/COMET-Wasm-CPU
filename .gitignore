@@ -1,0 +1,23 @@
+# Local development/build artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+**/target/
+node_modules/
+.env
+.env.*
+!.env.example
+*.tmp
+*.bak
+*.swp
+.DS_Store
+*.zip
+*.tar.gz
+# New raw outputs should be archived outside the publication snapshot.
+*.requests.jsonl
+*.requests.jsonl.gz
+*.resources.json
+# Do not ignore Cargo.lock, the curated JSON/CSV results, or the selected figures.

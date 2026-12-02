@@ -1,0 +1,51 @@
+{
+  "original_repository": "https://github.com/sallar-khan-dev/COMET-Wasm",
+  "source_commit": "e204cccf3d049bc99821a410baca258bc1aef2b0",
+  "source_branch": "research/wp1-lr-2026-11-08",
+  "original_files": 13508,
+  "original_bytes": 1899254642,
+  "retained_original_files": 1502,
+  "retained_original_bytes": 76252614,
+  "excluded_original_files": 12006,
+  "excluded_original_bytes": 1823002028,
+  "retained_by_section": {
+    "experiments": 137,
+    "provenance": 2,
+    "docs": 12,
+    "src": 434,
+    "results": 917
+  },
+  "bytes_by_section": {
+    "experiments": 2975359,
+    "provenance": 6573,
+    "docs": 14319,
+    "src": 17831599,
+    "results": 55424764
+  },
+  "exclusions_by_reason": {
+    "replaced by publication .gitignore": 1,
+    "superseded V1 figures/results/demo configuration; original history retained": 380,
+    "build output, lock, cache or backup snapshot": 57,
+    "legacy demo or operational maintenance script": 9,
+    "superseded legacy scheduler, scoring or evaluation code": 36,
+    "legacy documentation or nonessential machine diagnostic": 10,
+    "superseded V1 measurement campaign source": 34,
+    "bulk per-run request/resource or regenerable trace; aggregates retained": 3278,
+    "backup inventory superseded by publication manifest": 2,
+    "superseded intermediate reconciliation": 6,
+    "bulk raw trial data or duplicate source archive": 3,
+    "bulk trial/resource record or regenerable trace; aggregate state retained": 2840,
+    "intermediate operational log; final scientific evidence retained": 4,
+    "duplicate observed heldout data or variant plot; consolidated ablation retained": 42,
+    "preliminary comparison superseded by memory-recovered final comparison": 18,
+    "raw trial artifact, duplicate archive or regenerable trace": 238,
+    "duplicate historical source snapshot and diagnostics": 33,
+    "per-request/per-repetition WP1 output or transient checkpoint": 4995,
+    "raw pilot output or regenerable trace": 8,
+    "regenerable trace input; original archive retained": 7,
+    "earlier analysis script": 5
+  },
+  "selection_policy": "Curated publication snapshot; editorial naming changes reversible; original branches and HPC raw data are not deleted.",
+  "frozen_route_recovery": "Reconstructed one later source file from its archived version and the scaled-model allowlist change; exact SHA-256 matches the recorded WP5 frozen checkpoint. Original committed source separately retained.",
+  "editorial_revision": "Neutral research terminology; no new experiments or changes to scientific measurements. Original and revised hashes checked via EDITORIAL_RENAMES.json."
+}

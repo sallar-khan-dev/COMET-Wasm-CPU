@@ -1,0 +1,11 @@
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+joblib
+requests
+PyYAML==6.0.3
+aiohttp
+streamlit>=1.40
+plotly>=5.24
